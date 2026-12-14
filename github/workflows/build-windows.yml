@@ -1,0 +1,28 @@
+name: Build BASS MAN for Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Configure (downloads JUCE)
+        run: cmake -B build -A x64
+
+      - name: Build VST3 and standalone app
+        run: cmake --build build --config Release --target BassMan_VST3 BassMan_Standalone --parallel
+
+      - name: Upload the finished plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: BASS-MAN-Windows
+          path: |
+            build/BassMan_artefacts/Release/VST3/
+            build/BassMan_artefacts/Release/Standalone/
+          if-no-files-found: error
